@@ -1,6 +1,6 @@
 using System.Text.Json.Serialization;
 
-namespace InventoryTrackerApp.Models
+namespace InventoryTrackerCore.Models
 {
     public class ImageAnalysisResult
     {

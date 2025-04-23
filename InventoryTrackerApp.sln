@@ -1,11 +1,11 @@
 ﻿
 Microsoft Visual Studio Solution File, Format Version 12.00
 # Visual Studio Version 17
-VisualStudioVersion = 17.14.35906.104 d17.14
+VisualStudioVersion = 17.14.35906.104
 MinimumVisualStudioVersion = 10.0.40219.1
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "InventoryTrackerApp", "InventoryTrackerApp.csproj", "{7AFE1C2C-284F-296C-27CA-726BA74D6EF9}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "InventoryManagementAPI", "InventoryManagementAPI\InventoryManagementAPI.csproj", "{AADA2B39-9BB2-47E5-BAFA-3CF4F2323961}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "InventoryTrackerUI", "InventoryTrackerUI\InventoryTrackerUI.csproj", "{027F5E68-2D2F-4E92-B5E1-1C0E12F35801}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "InventoryManagementUI", "InventoryManagementUI\InventoryManagementUI.csproj", "{2470F621-9EED-48B1-A84D-5CEA77AC749B}"
 EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
@@ -13,15 +13,15 @@ Global
 		Release|Any CPU = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(ProjectConfigurationPlatforms) = postSolution
-		{7AFE1C2C-284F-296C-27CA-726BA74D6EF9}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
-		{7AFE1C2C-284F-296C-27CA-726BA74D6EF9}.Debug|Any CPU.Build.0 = Debug|Any CPU
-		{7AFE1C2C-284F-296C-27CA-726BA74D6EF9}.Release|Any CPU.ActiveCfg = Release|Any CPU
-		{7AFE1C2C-284F-296C-27CA-726BA74D6EF9}.Release|Any CPU.Build.0 = Release|Any CPU
-		{027F5E68-2D2F-4E92-B5E1-1C0E12F35801}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
-		{027F5E68-2D2F-4E92-B5E1-1C0E12F35801}.Debug|Any CPU.Build.0 = Debug|Any CPU
-		{027F5E68-2D2F-4E92-B5E1-1C0E12F35801}.Debug|Any CPU.Deploy.0 = Debug|Any CPU
-		{027F5E68-2D2F-4E92-B5E1-1C0E12F35801}.Release|Any CPU.ActiveCfg = Release|Any CPU
-		{027F5E68-2D2F-4E92-B5E1-1C0E12F35801}.Release|Any CPU.Build.0 = Release|Any CPU
+		{AADA2B39-9BB2-47E5-BAFA-3CF4F2323961}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{AADA2B39-9BB2-47E5-BAFA-3CF4F2323961}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{AADA2B39-9BB2-47E5-BAFA-3CF4F2323961}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{AADA2B39-9BB2-47E5-BAFA-3CF4F2323961}.Release|Any CPU.Build.0 = Release|Any CPU
+		{2470F621-9EED-48B1-A84D-5CEA77AC749B}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{2470F621-9EED-48B1-A84D-5CEA77AC749B}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{2470F621-9EED-48B1-A84D-5CEA77AC749B}.Debug|Any CPU.Deploy.0 = Debug|Any CPU
+		{2470F621-9EED-48B1-A84D-5CEA77AC749B}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{2470F621-9EED-48B1-A84D-5CEA77AC749B}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE

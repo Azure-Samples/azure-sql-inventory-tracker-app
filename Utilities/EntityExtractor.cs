@@ -1,6 +1,6 @@
-using InventoryTrackerApp.Models;
+using InventoryTrackerCore.Models;
 
-namespace InventoryTrackerApp.Utilities
+namespace InventoryTrackerCore.Utilities
 {
     public static class EntityExtractor
     {

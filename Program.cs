@@ -1,9 +1,9 @@
 ﻿using System.Text.Json;
-using InventoryTrackerApp.Services;
-using InventoryTrackerApp.Utilities;
-using InventoryTrackerApp.Models;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
+using InventoryTrackerCore.Utilities;
+using InventoryTrackerCore.Models;
+using InventoryTrackerCore.Services;
 
 class Program
 {

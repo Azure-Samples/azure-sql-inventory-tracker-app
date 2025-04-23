@@ -1,8 +1,8 @@
 using Microsoft.Data.SqlClient;
-using InventoryTrackerApp.Models;
 using Microsoft.Extensions.Configuration;
+using InventoryTrackerCore.Models;
 
-namespace InventoryTrackerApp.Services
+namespace InventoryTrackerCore.Services
 {
     public class InventoryService
     {

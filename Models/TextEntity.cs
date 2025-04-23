@@ -1,4 +1,4 @@
-namespace InventoryTrackerApp.Models
+namespace InventoryTrackerCore.Models
 {
     public class TextEntity
     {

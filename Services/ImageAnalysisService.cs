@@ -1,7 +1,7 @@
 using System.Net.Http.Headers;
 using Microsoft.Extensions.Configuration;
 
-namespace InventoryTrackerApp.Services
+namespace InventoryTrackerCore.Services
 {
     public class ImageAnalysisService
     {

@@ -1,9 +1,9 @@
 using Azure;
 using Azure.AI.TextAnalytics;
-using InventoryTrackerApp.Models;
+using InventoryTrackerCore.Models;
 using Microsoft.Extensions.Configuration;
 
-namespace InventoryTrackerApp.Services
+namespace InventoryTrackerCore.Services
 {
     public class TextAnalysisService
     {

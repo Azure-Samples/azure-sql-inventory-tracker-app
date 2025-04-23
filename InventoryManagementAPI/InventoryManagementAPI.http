@@ -1,0 +1,5 @@
+﻿@InventoryManagementAPI_HostAddress = https://localhost:7269
+
+GET {{InventoryManagementAPI_HostAddress}}/items
+
+###
