@@ -5,6 +5,8 @@ namespace InventoryManagementUI
 {
     public static class MauiProgram
     {
+        internal static string AppHost = "http://localhost:11632/";
+
         public static MauiApp CreateMauiApp()
         {
             var builder = MauiApp.CreateBuilder();

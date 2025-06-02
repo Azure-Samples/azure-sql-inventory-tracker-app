@@ -35,17 +35,25 @@ app.MapPost("/analyze", async (HttpRequest request, ImageAnalysisService imageAn
 
     try
     {
-        // Use the AnalyzeImageAsync method
         var analysisResult = await imageAnalysisService.AnalyzeImageAsync(stream);
         var analyzedText = textAnalysisService.RecognizeEntities(analysisResult);
         var extractedItems = EntityExtractor.ExtractProductAndDate(analyzedText);
 
-        foreach (var product in extractedItems)
-        {
+        var matchedProduct = await inventoryService.SearchLexicon(extractedItems);
 
-            await inventoryService.AddInventoryItemAsync(product);
-            Console.WriteLine($"Saved inventory item: {product.ProductName}");
+        if (matchedProduct != null)
+        {
+            await inventoryService.AddInventoryItemAsync(matchedProduct);
+
         }
+        else
+        {
+            //user decides which one to select
+
+            return Results.Ok();
+
+        }
+
 
         return Results.Ok();
     }
