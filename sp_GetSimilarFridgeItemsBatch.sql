@@ -11,7 +11,7 @@ BEGIN
         FROM STRING_SPLIT(@InputList, ',')
         WHERE TRIM(value) <> ''
     )
-    SELECT
+    SELECT TOP (1)
         s.Input,
         l.item,
         EDIT_DISTANCE_SIMILARITY(LOWER(l.item), LOWER(s.Input)) AS Similarity

@@ -7,6 +7,12 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "InventoryManagementAPI", "I
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "InventoryManagementUI", "InventoryManagementUI\InventoryManagementUI.csproj", "{2470F621-9EED-48B1-A84D-5CEA77AC749B}"
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "InventoryManager", "InventoryManager\InventoryManager\InventoryManager.csproj", "{B23B97CD-3337-42C8-AF18-0AB856921280}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "InventoryManager.Shared", "InventoryManager\InventoryManager.Shared\InventoryManager.Shared.csproj", "{672EC627-FC1D-464B-BCA9-74525E44C65F}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "InventoryManager.Web", "InventoryManager\InventoryManager.Web\InventoryManager.Web.csproj", "{AC3C8C66-4E44-48DC-B564-BCEE43045103}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -22,6 +28,18 @@ Global
 		{2470F621-9EED-48B1-A84D-5CEA77AC749B}.Debug|Any CPU.Deploy.0 = Debug|Any CPU
 		{2470F621-9EED-48B1-A84D-5CEA77AC749B}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{2470F621-9EED-48B1-A84D-5CEA77AC749B}.Release|Any CPU.Build.0 = Release|Any CPU
+		{B23B97CD-3337-42C8-AF18-0AB856921280}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{B23B97CD-3337-42C8-AF18-0AB856921280}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{B23B97CD-3337-42C8-AF18-0AB856921280}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{B23B97CD-3337-42C8-AF18-0AB856921280}.Release|Any CPU.Build.0 = Release|Any CPU
+		{672EC627-FC1D-464B-BCA9-74525E44C65F}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{672EC627-FC1D-464B-BCA9-74525E44C65F}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{672EC627-FC1D-464B-BCA9-74525E44C65F}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{672EC627-FC1D-464B-BCA9-74525E44C65F}.Release|Any CPU.Build.0 = Release|Any CPU
+		{AC3C8C66-4E44-48DC-B564-BCEE43045103}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{AC3C8C66-4E44-48DC-B564-BCEE43045103}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{AC3C8C66-4E44-48DC-B564-BCEE43045103}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{AC3C8C66-4E44-48DC-B564-BCEE43045103}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE

@@ -17,7 +17,7 @@ namespace InventoryManagementUI
                 {
                     fonts.AddFont("OpenSans-Regular.ttf", "OpenSansRegular");
                 });
-
+            builder.Services.AddScoped(sP => new HttpClient());
             builder.Services.AddMauiBlazorWebView();
             builder.Services.AddHttpClient("InventoryAPI", client =>
             {
