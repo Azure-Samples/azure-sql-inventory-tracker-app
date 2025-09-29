@@ -11,6 +11,7 @@
   let candidates = [];
   let resolutionNote = "";
   let selectedFile;
+  let fileStatus = "";
 
   async function loadItems() {
     loading = true;
@@ -34,12 +35,12 @@
       return;
     }
 
-    uploading = true;
-    error = "";
-    success = "";
-    info = "";
-    resolutionNote = "";
-    candidates = [];
+  uploading = true;
+  error = "";
+  success = "";
+  info = "";
+  resolutionNote = "";
+  candidates = [];
 
     try {
       const controller = new AbortController();
@@ -53,6 +54,7 @@
         success = `Added ${productName} to your inventory.`;
   resolutionNote = `Resolved via ${normalizedSource} signal (confidence ${confidencePercent}%).`;
         selectedFile = null;
+        fileStatus = "";
         event.target.reset();
         await loadItems();
       } else {
@@ -65,6 +67,7 @@
           info = "We couldn't recognize any product names in that image. Try a clearer photo and retry.";
         }
         selectedFile = null;
+        fileStatus = "";
         event.target.reset();
       }
     } catch (err) {
@@ -77,6 +80,13 @@
   function handleFileChange(event) {
     const [file] = event.currentTarget.files;
     selectedFile = file ?? null;
+
+    if (selectedFile) {
+      fileStatus = `Selected: ${selectedFile.name}`;
+      error = "";
+    } else {
+      fileStatus = "";
+    }
   }
 
   onMount(loadItems);
@@ -94,10 +104,13 @@
         <span>Select image</span>
         <input type="file" name="file" accept="image/*" on:change={handleFileChange} />
       </label>
-      <button type="submit" disabled={uploading}>
+      <button type="submit" disabled={uploading || !selectedFile}>
         {uploading ? "Analyzing…" : "Analyze image"}
       </button>
     </form>
+    {#if fileStatus}
+      <p class="status neutral small">{fileStatus}</p>
+    {/if}
     {#if success}
       <p class="status success">{success}</p>
     {/if}
@@ -280,6 +293,10 @@
 
   .status.info {
     color: #2563eb;
+  }
+
+  .status.neutral {
+    color: #475569;
   }
 
   .status.error {
