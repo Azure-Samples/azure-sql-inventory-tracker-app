@@ -10,6 +10,12 @@ namespace InventoryTrackerApp.Core.Services
 {
     public class TextAnalysisService
     {
+        private static readonly string[] AllowedCategories =
+        {
+            EntityCategory.Product.ToString(),
+            EntityCategory.DateTime.ToString()
+        };
+
         private readonly TextAnalyticsClient _client;
 
         public TextAnalysisService(IConfiguration config)
@@ -30,6 +36,11 @@ namespace InventoryTrackerApp.Core.Services
 
             foreach (var entity in response.Value)
             {
+                if (!AllowedCategories.Contains(entity.Category.ToString(), StringComparer.OrdinalIgnoreCase))
+                {
+                    continue;
+                }
+
                 string normalizedText = entity.Text;
                 DateTime? normalizedExpiration = null;
                 string? normalizedRaw = null;

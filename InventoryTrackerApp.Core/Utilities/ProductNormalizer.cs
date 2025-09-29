@@ -15,16 +15,11 @@ namespace InventoryTrackerApp.Core.Utilities
     {
         private static readonly string[] NoiseWords =
         {
-            "organic", "natural", "classic", "original", "family size", "no sugar added", "low fat",
+            "organic", "sodium", "natural", "classic", "original", "family size", "no sugar added", "low fat",
             "fat free", "lite", "light", "reduced fat", "gluten free", "keto", "non gmo", "grass fed",
             "ultra pasteurized", "ultra-pasteurized", "pasteurized", "unsweetened", "zero sugar", "new", "premium"
         };
 
-        private static readonly string[] KnownBrands =
-        {
-            "lactaid", "horizon", "hood", "fairlife", "chobani", "yoplait", "fage", "tillamook", "kirkland",
-            "land o lakes", "daisy", "philadelphia", "heinz", "hellmann's", "best foods", "kikkoman", "benedicta"
-        };
 
         private static readonly string[] ProductKeywords =
         {
@@ -58,11 +53,6 @@ namespace InventoryTrackerApp.Core.Utilities
             foreach (var noise in NoiseWords)
             {
                 text = Regex.Replace(text, $@"\b{Regex.Escape(noise)}\b", " ");
-            }
-
-            foreach (var brand in KnownBrands)
-            {
-                text = Regex.Replace(text, $@"\b{Regex.Escape(brand)}\b", " ");
             }
 
             text = Regex.Replace(text, @"\s+", " ").Trim();

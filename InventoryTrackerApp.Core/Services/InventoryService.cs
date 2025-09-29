@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Data;
 using System.Globalization;
 using System.Linq;
+using System.Threading;
 using Microsoft.Data.SqlClient;
 using Microsoft.Extensions.Configuration;
 using InventoryTrackerApp.Core.Models;
@@ -145,6 +146,50 @@ namespace InventoryTrackerApp.Core.Services
             return null;
         }
 
+        public async Task<FridgeLexiconMatch?> ResolveFridgeLexiconMatchAsync(string input, CancellationToken cancellationToken = default)
+        {
+            if (string.IsNullOrWhiteSpace(input))
+            {
+                return null;
+            }
+
+            await using var connection = new SqlConnection(_connectionString);
+            await connection.OpenAsync(cancellationToken).ConfigureAwait(false);
+
+            await using var command = new SqlCommand("dbo.sp_GetSimilarFridgeItems", connection)
+            {
+                CommandType = CommandType.StoredProcedure
+            };
+
+            command.Parameters.Add("@Input", SqlDbType.NVarChar, 100).Value = input;
+
+            await using var reader = await command.ExecuteReaderAsync(CommandBehavior.SingleRow, cancellationToken).ConfigureAwait(false);
+
+            if (await reader.ReadAsync(cancellationToken).ConfigureAwait(false))
+            {
+                var item = reader.GetString(reader.GetOrdinal("Item"));
+                var category = reader.IsDBNull(reader.GetOrdinal("Category"))
+                    ? null
+                    : reader.GetString(reader.GetOrdinal("Category"));
+                var similarity = reader.GetInt32(reader.GetOrdinal("Similarity"));
+
+                var matchTypeOrdinal = reader.GetOrdinal("MatchType");
+                var matchType = reader.IsDBNull(matchTypeOrdinal)
+                    ? "match"
+                    : reader.GetString(matchTypeOrdinal);
+
+                return new FridgeLexiconMatch
+                {
+                    Item = item,
+                    Category = category,
+                    Similarity = similarity,
+                    MatchType = matchType
+                };
+            }
+
+            return null;
+        }
+
         public async Task<CanonicalResolution?> ResolveCatalogAsync(string productCore)
         {
             if (string.IsNullOrWhiteSpace(productCore))
@@ -219,6 +264,42 @@ namespace InventoryTrackerApp.Core.Services
                 Category = reader.IsDBNull(3) ? null : reader.GetString(3),
                 ExpirationDate = reader.IsDBNull(4) ? null : reader.GetDateTime(4)
             };
+        }
+
+        public async Task<IReadOnlyList<KnownItem>> GetKnownItemsAsync(int maxItems = 50, CancellationToken cancellationToken = default)
+        {
+            if (maxItems <= 0)
+            {
+                throw new ArgumentOutOfRangeException(nameof(maxItems), "maxItems must be greater than zero.");
+            }
+
+            var items = new List<KnownItem>();
+
+            await using var connection = new SqlConnection(_connectionString);
+            await connection.OpenAsync(cancellationToken).ConfigureAwait(false);
+
+            const string query = @"
+                SELECT TOP (@Take) Id, CanonicalName, Category
+                FROM KnownItems
+                WHERE IsActive = 1
+                ORDER BY CanonicalName";
+
+            await using var command = new SqlCommand(query, connection);
+            command.Parameters.Add("@Take", SqlDbType.Int).Value = maxItems;
+
+            await using var reader = await command.ExecuteReaderAsync(CommandBehavior.CloseConnection, cancellationToken).ConfigureAwait(false);
+
+            while (await reader.ReadAsync(cancellationToken).ConfigureAwait(false))
+            {
+                items.Add(new KnownItem
+                {
+                    Id = reader.GetInt32(0),
+                    CanonicalName = reader.GetString(1),
+                    Category = reader.IsDBNull(2) ? null : reader.GetString(2)
+                });
+            }
+
+            return items;
         }
 
         private static double ReadNumeric(SqlDataReader reader, string column)

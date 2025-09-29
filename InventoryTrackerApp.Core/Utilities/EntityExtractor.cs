@@ -6,7 +6,7 @@ namespace InventoryTrackerApp.Core.Utilities
 {
     public static class EntityExtractor
     {
-        private static readonly string[] ProductEntityLabels = { "Product", "CommercialItem" };
+    private static readonly string[] ProductEntityLabels = { "Product", "CommercialItem" };
 
         public static List<ProductCandidate> ExtractProductCandidates(List<TextEntity> entityResults)
         {
