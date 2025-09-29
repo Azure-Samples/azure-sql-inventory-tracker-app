@@ -1,3 +1,4 @@
+using System;
 using System.Linq;
 using InventoryTrackerApp.Core.Models;
 
@@ -5,10 +6,17 @@ namespace InventoryTrackerApp.Core.Utilities
 {
     public static class EntityExtractor
     {
+        private static readonly string[] ProductEntityLabels = { "Product", "CommercialItem" };
+
         public static List<InventoryItem> ExtractProductAndDate(List<TextEntity> entityResults)
         {
-            var products = entityResults.Where(e => e.Entity == "Product").ToList();
-            var dates = entityResults.Where(e => e.Entity == "DateTime").ToList();
+            var products = entityResults
+                .Where(e => ProductEntityLabels.Contains(e.Entity, StringComparer.OrdinalIgnoreCase))
+                .ToList();
+
+            var dates = entityResults
+                .Where(e => e.Entity.Equals("DateTime", StringComparison.OrdinalIgnoreCase))
+                .ToList();
 
             var inventoryItems = new List<InventoryItem>();
 
@@ -33,12 +41,11 @@ namespace InventoryTrackerApp.Core.Utilities
                 {
                     ProductName = product.Text,
                     ExpirationDate = validDate,
-                    DateAdded = DateTime.UtcNow,
-                    // Use ApiKey if needed in processing
+                    DateAdded = DateTime.UtcNow
                 });
             }
 
-           return inventoryItems;
+            return inventoryItems;
         }
     }
 }

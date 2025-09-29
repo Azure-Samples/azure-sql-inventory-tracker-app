@@ -1,7 +1,10 @@
+using System;
+using System.Linq;
 using Azure;
 using Azure.AI.TextAnalytics;
 using Microsoft.Extensions.Configuration;
 using InventoryTrackerApp.Core.Models;
+using InventoryTrackerApp.Core.Utilities;
 
 namespace InventoryTrackerApp.Core.Services
 {
@@ -9,7 +12,7 @@ namespace InventoryTrackerApp.Core.Services
     {
         private readonly TextAnalyticsClient _client;
 
-                public TextAnalysisService(IConfiguration config)
+        public TextAnalysisService(IConfiguration config)
         {
             var endpoint = config["AI_FOUNDRY_ENDPOINT"];
             var key = config["API_KEY"];
@@ -27,12 +30,41 @@ namespace InventoryTrackerApp.Core.Services
 
             foreach (var entity in response.Value)
             {
+                string normalizedText = entity.Text;
+                DateTime? normalizedExpiration = null;
+
+                if (entity.Category == EntityCategory.Product)
+                {
+                    var normalization = ProductCoreNormalizer.Normalize(entity.Text);
+
+                    if (!string.IsNullOrWhiteSpace(normalization.ProductCore))
+                    {
+                        normalizedText = normalization.ProductCore;
+                    }
+
+                    normalizedExpiration = normalization.ExpiresOn;
+                }
+
                 result.Add(new TextEntity
                 {
-                    Text = entity.Text,
+                    Text = normalizedText,
                     Entity = entity.Category.ToString(),
                     ConfidenceScore = entity.ConfidenceScore
                 });
+
+                if (normalizedExpiration is DateTime expiration &&
+                    !result.Any(e =>
+                        e.Entity.Equals("DateTime", StringComparison.OrdinalIgnoreCase) &&
+                        DateTime.TryParse(e.Text, out var existing) &&
+                        existing.Date == expiration.Date))
+                {
+                    result.Add(new TextEntity
+                    {
+                        Text = expiration.ToString("yyyy-MM-dd"),
+                        Entity = "DateTime",
+                        ConfidenceScore = entity.ConfidenceScore
+                    });
+                }
             }
 
             return result;

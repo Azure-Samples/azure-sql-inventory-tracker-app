@@ -30,5 +30,5 @@ export async function analyzeInventoryImage(file, signal) {
     signal
   });
 
-  await handleResponse(response);
+  return handleResponse(response);
 }

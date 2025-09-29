@@ -57,14 +57,22 @@ GO
 -- Optional seed data for the lexicon table. Adjust as needed.
 INSERT INTO dbo.fridge_items_lexicon (Item, Category)
 VALUES
-    (N'Milk',       N'Dairy'),
-    (N'Eggs',       N'Protein'),
-    (N'Butter',     N'Dairy'),
-    (N'Chicken',    N'Protein'),
-    (N'Lettuce',    N'Produce'),
-    (N'Yogurt',     N'Dairy'),
-    (N'Cheddar',    N'Dairy'),
-    (N'Carrots',    N'Produce');
+    (N'Milk',           N'Dairy'),
+    (N'Butter',         N'Dairy'),
+    (N'Yogurt',         N'Dairy'),
+    (N'Cheese',         N'Dairy'),
+    (N'Orange Juice',   N'Beverage'),
+    (N'Soft Drink',     N'Beverage'),
+    (N'Salad Dressing', N'Condiment'),
+    (N'Ketchup',        N'Condiment'),
+    (N'Mayonnaise',     N'Condiment'),
+    (N'Mustard',        N'Condiment'),
+    (N'Soy Sauce',      N'Condiment'),
+    (N'Pickles',        N'Condiment'),
+    (N'Deli Meat',      N'Protein'),
+    (N'Hummus',         N'Spread'),
+    (N'Sour Cream',     N'Dairy'),
+    (N'Cream Cheese',   N'Dairy');
 GO
 
 CREATE PROCEDURE dbo.sp_GetSimilarFridgeItems

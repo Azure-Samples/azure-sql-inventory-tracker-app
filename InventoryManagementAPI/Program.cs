@@ -12,13 +12,18 @@ var app = builder.Build();
 app.MapGet("/", () => "This is the Inventory API");
 app.MapGet("/items", async (InventoryService service) => await service.GetInventoryItemsAsync());
 
-app.MapPost("/analyze", async (HttpRequest request, ImageAnalysisService imageAnalysisService, TextAnalysisService textAnalysisService, InventoryService inventoryService, ILogger<Program> logger) =>
+app.MapPost("/analyze",
+    async (HttpRequest request,
+           ImageAnalysisService imageAnalysisService,
+           TextAnalysisService textAnalysisService,
+           InventoryService inventoryService,
+           ILogger<Program> logger) =>
 {
-
     logger.LogInformation("Received /analyze request with length {Length}", request.ContentLength);
 
     if (!request.HasFormContentType)
     {
+        logger.LogWarning("Rejecting analyze request: bad content type {ContentType}", request.ContentType);
         return Results.BadRequest("Invalid content type.");
     }
 
@@ -27,9 +32,9 @@ app.MapPost("/analyze", async (HttpRequest request, ImageAnalysisService imageAn
 
     if (file == null || file.Length == 0)
     {
+        logger.LogWarning("Rejecting analyze request: no file uploaded.");
         return Results.BadRequest("No file uploaded.");
     }
-
 
     try
     {
@@ -46,21 +51,38 @@ app.MapPost("/analyze", async (HttpRequest request, ImageAnalysisService imageAn
             matchedProduct.DateAdded = DateTime.UtcNow;
             await inventoryService.AddInventoryItemAsync(matchedProduct);
 
+            logger.LogInformation("Matched {ProductName} and inserted into inventory.", matchedProduct.ProductName);
+
+            return Results.Ok(new
+            {
+                matched = true,
+                item = new
+                {
+                    matchedProduct.ProductName,
+                    matchedProduct.Category,
+                    matchedProduct.ExpirationDate,
+                    matchedProduct.DateAdded
+                }
+            });
         }
-        else
+
+        logger.LogInformation("No lexicon matches found for uploaded image.");
+        return Results.Ok(new
         {
-            //user decides which one to select
-
-            return Results.Ok();
-
-        }
-
-
-        return Results.Ok();
+            matched = false,
+            extracted = extractedItems.Select(item => new
+            {
+                item.ProductName,
+                item.Category,
+                item.ExpirationDate
+            })
+        });
     }
     catch (Exception ex)
     {
+        logger.LogError(ex, "Error analyzing uploaded image.");
         return Results.Problem($"Error analyzing image: {ex.Message}", statusCode: 500);
     }
 });
+
 app.Run();

@@ -7,6 +7,7 @@
   let uploading = false;
   let error = "";
   let success = "";
+  let info = "";
   let selectedFile;
 
   async function loadItems() {
@@ -34,14 +35,24 @@
     uploading = true;
     error = "";
     success = "";
+    info = "";
 
     try {
       const controller = new AbortController();
-      await analyzeInventoryImage(selectedFile, controller.signal);
-      success = "Image analyzed successfully. Inventory has been refreshed.";
-      selectedFile = null;
-      event.target.reset();
-      await loadItems();
+      const result = await analyzeInventoryImage(selectedFile, controller.signal);
+
+      if (result?.matched) {
+        const productName = result.item?.productName ?? "item";
+        success = `Added ${productName} to your inventory.`;
+        selectedFile = null;
+        event.target.reset();
+        await loadItems();
+      } else {
+        info =
+          "No close matches were found. You can review the extracted items and add them manually if needed.";
+        selectedFile = null;
+        event.target.reset();
+      }
     } catch (err) {
       error = err instanceof Error ? err.message : "Unable to analyze image.";
     } finally {
@@ -75,6 +86,9 @@
     </form>
     {#if success}
       <p class="status success">{success}</p>
+    {/if}
+    {#if info}
+      <p class="status info">{info}</p>
     {/if}
     {#if error}
       <p class="status error">{error}</p>
@@ -219,6 +233,10 @@
 
   .status.success {
     color: #0f766e;
+  }
+
+  .status.info {
+    color: #2563eb;
   }
 
   .status.error {
