@@ -1,6 +1,7 @@
 using Azure;
 using Azure.AI.TextAnalytics;
-using InventoryManagementAPI.Models;
+using Microsoft.Extensions.Configuration;
+using InventoryTrackerApp.Core.Models;
 
 namespace InventoryTrackerApp.Core.Services
 {
@@ -8,7 +9,7 @@ namespace InventoryTrackerApp.Core.Services
     {
         private readonly TextAnalyticsClient _client;
 
-      public TextAnalysisService(IConfiguration config)
+                public TextAnalysisService(IConfiguration config)
         {
             var endpoint = config["AI_FOUNDRY_ENDPOINT"];
             var key = config["API_KEY"];

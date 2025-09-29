@@ -5,13 +5,13 @@ namespace InventoryTrackerApp.Core.Models
     public class ImageAnalysisResult
     {
         [JsonPropertyName("modelVersion")]
-        public string ModelVersion { get; set; }
+    public required string ModelVersion { get; set; }
 
         [JsonPropertyName("metadata")]
-        public Metadata Metadata { get; set; }
+    public required Metadata Metadata { get; set; }
 
         [JsonPropertyName("readResult")]
-        public ReadResult ReadResult { get; set; }
+    public required ReadResult ReadResult { get; set; }
     }
 
     public class Metadata
@@ -26,18 +26,18 @@ namespace InventoryTrackerApp.Core.Models
     public class ReadResult
     {
         [JsonPropertyName("blocks")]
-        public List<Block> Blocks { get; set; }
+    public required List<Block> Blocks { get; set; }
     }
 
     public class Block
     {
         [JsonPropertyName("lines")]
-        public List<Line> Lines { get; set; }
+    public required List<Line> Lines { get; set; }
     }
 
     public class Line
     {
         [JsonPropertyName("text")]
-        public string Text { get; set; }
+    public required string Text { get; set; }
     }
 }

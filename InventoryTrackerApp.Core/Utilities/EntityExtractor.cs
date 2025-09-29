@@ -1,12 +1,10 @@
-using InventoryManagementAPI.Models;
+using System.Linq;
+using InventoryTrackerApp.Core.Models;
 
 namespace InventoryTrackerApp.Core.Utilities
 {
     public static class EntityExtractor
     {
-        private static readonly string ApiKey = Environment.GetEnvironmentVariable("TEXT_API_KEY") 
-            ?? throw new InvalidOperationException("TEXT_API_KEY environment variable is not set.");
-
         public static List<InventoryItem> ExtractProductAndDate(List<TextEntity> entityResults)
         {
             var products = entityResults.Where(e => e.Entity == "Product").ToList();

@@ -1,0 +1,109 @@
+-- InventoryTrackerApp database schema bootstrap
+-- Run this script against your Azure SQL Database (or local SQL Server)
+-- to recreate the tables, indexes, seed data, and stored procedures
+-- referenced by the application.
+
+SET ANSI_NULLS ON;
+SET QUOTED_IDENTIFIER ON;
+GO
+
+/*
+    Database objects summary
+    ------------------------
+    - InventoryItems table: stores user inventory with optional categories/expiration dates
+    - fridge_items_lexicon table: source list for fuzzy matching incoming products
+    - sp_GetSimilarFridgeItems      stored procedure (single item lookup)
+    - sp_GetSimilarFridgeItemsBatch stored procedure (batch lookup)
+*/
+
+IF OBJECT_ID(N'dbo.sp_GetSimilarFridgeItemsBatch', N'P') IS NOT NULL
+    DROP PROCEDURE dbo.sp_GetSimilarFridgeItemsBatch;
+GO
+
+IF OBJECT_ID(N'dbo.sp_GetSimilarFridgeItems', N'P') IS NOT NULL
+    DROP PROCEDURE dbo.sp_GetSimilarFridgeItems;
+GO
+
+IF OBJECT_ID(N'dbo.InventoryItems', N'U') IS NOT NULL
+    DROP TABLE dbo.InventoryItems;
+GO
+
+IF OBJECT_ID(N'dbo.fridge_items_lexicon', N'U') IS NOT NULL
+    DROP TABLE dbo.fridge_items_lexicon;
+GO
+
+CREATE TABLE dbo.InventoryItems
+(
+    Id              INT             IDENTITY(1,1) PRIMARY KEY,
+    Name            NVARCHAR(200)   NOT NULL,
+    Created         DATETIME2(0)    NOT NULL CONSTRAINT DF_InventoryItems_Created DEFAULT (SYSUTCDATETIME()),
+    Category        NVARCHAR(100)   NULL,
+    ExpirationDate  DATETIME2(0)    NULL
+);
+GO
+
+CREATE TABLE dbo.fridge_items_lexicon
+(
+    Id          INT            IDENTITY(1,1) PRIMARY KEY,
+    Item        NVARCHAR(200)  NOT NULL,
+    Category    NVARCHAR(100)  NULL
+);
+GO
+
+CREATE UNIQUE INDEX UX_fridge_items_lexicon_Item
+    ON dbo.fridge_items_lexicon(Item);
+GO
+
+-- Optional seed data for the lexicon table. Adjust as needed.
+INSERT INTO dbo.fridge_items_lexicon (Item, Category)
+VALUES
+    (N'Milk',       N'Dairy'),
+    (N'Eggs',       N'Protein'),
+    (N'Butter',     N'Dairy'),
+    (N'Chicken',    N'Protein'),
+    (N'Lettuce',    N'Produce'),
+    (N'Yogurt',     N'Dairy'),
+    (N'Cheddar',    N'Dairy'),
+    (N'Carrots',    N'Produce');
+GO
+
+CREATE PROCEDURE dbo.sp_GetSimilarFridgeItems
+    @Input NVARCHAR(100),
+    @Threshold TINYINT = 80
+AS
+BEGIN
+    SET NOCOUNT ON;
+
+    SELECT
+        l.Item,
+        @Input AS Input,
+        EDIT_DISTANCE_SIMILARITY(LOWER(l.Item), LOWER(@Input)) AS Similarity
+    FROM dbo.fridge_items_lexicon AS l
+    WHERE EDIT_DISTANCE_SIMILARITY(LOWER(l.Item), LOWER(@Input)) >= @Threshold
+    ORDER BY Similarity DESC;
+END;
+GO
+
+CREATE PROCEDURE dbo.sp_GetSimilarFridgeItemsBatch
+    @InputList NVARCHAR(500),
+    @Threshold TINYINT = 90
+AS
+BEGIN
+    SET NOCOUNT ON;
+
+    ;WITH ProductInputs AS
+    (
+        SELECT TRIM(value) AS Input
+        FROM STRING_SPLIT(@InputList, ',')
+        WHERE TRIM(value) <> ''
+    )
+    SELECT TOP (1)
+        s.Input,
+        l.Item,
+        EDIT_DISTANCE_SIMILARITY(LOWER(l.Item), LOWER(s.Input)) AS Similarity
+    FROM ProductInputs AS s
+    CROSS APPLY dbo.fridge_items_lexicon AS l
+    WHERE EDIT_DISTANCE_SIMILARITY(LOWER(l.Item), LOWER(s.Input)) >= @Threshold
+    ORDER BY s.Input, Similarity DESC;
+END;
+GO

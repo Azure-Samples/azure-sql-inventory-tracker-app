@@ -1,4 +1,8 @@
+using System.Text.Json;
 using System.Net.Http.Headers;
+using System.Linq;
+using Microsoft.Extensions.Configuration;
+using InventoryTrackerApp.Core.Models;
 
 namespace InventoryTrackerApp.Core.Services
 {
@@ -16,22 +20,39 @@ namespace InventoryTrackerApp.Core.Services
                 throw new InvalidOperationException("Missing Config.");
         }
 
-        public async Task<string> AnalyzeImageAsync(string imagePath)
+        public async Task<ImageAnalysisResult> AnalyzeImageAsync(Stream imageStream, CancellationToken cancellationToken = default)
         {
             string url = $"{_endpoint}computervision/imageanalysis:analyze?features=read&gender-neutral-caption=false&api-version=2023-10-01";
 
             using var httpRequest = new HttpRequestMessage(HttpMethod.Post, url);
             httpRequest.Headers.Add("Ocp-Apim-Subscription-Key", _key);
 
-            using var stream = File.OpenRead(imagePath);
-            httpRequest.Content = new StreamContent(stream);
+            httpRequest.Content = new StreamContent(imageStream);
             httpRequest.Content.Headers.ContentType = MediaTypeHeaderValue.Parse("application/octet-stream");
 
             using var httpClient = new HttpClient();
-            var httpResponse = await httpClient.SendAsync(httpRequest).ConfigureAwait(false);
-            var responseContent = await httpResponse.Content.ReadAsStringAsync().ConfigureAwait(false);
+            var httpResponse = await httpClient.SendAsync(httpRequest, cancellationToken).ConfigureAwait(false);
+            httpResponse.EnsureSuccessStatusCode();
 
-            return responseContent;
+            await using var responseStream = await httpResponse.Content.ReadAsStreamAsync(cancellationToken).ConfigureAwait(false);
+            var deserialized = await JsonSerializer.DeserializeAsync<ImageAnalysisResult>(responseStream, cancellationToken: cancellationToken).ConfigureAwait(false)
+                ?? throw new InvalidOperationException("Unable to deserialize image analysis response.");
+
+            return deserialized;
+        }
+
+        public async Task<ImageAnalysisResult> AnalyzeImageAsync(string imagePath, CancellationToken cancellationToken = default)
+        {
+            await using var stream = File.OpenRead(imagePath);
+            return await AnalyzeImageAsync(stream, cancellationToken).ConfigureAwait(false);
+        }
+
+        public static string ExtractText(ImageAnalysisResult analysisResult)
+        {
+            return string.Join(Environment.NewLine,
+                analysisResult.ReadResult.Blocks
+                    .SelectMany(block => block.Lines)
+                    .Select(line => line.Text));
         }
     }
 }

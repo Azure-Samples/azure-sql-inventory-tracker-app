@@ -1,5 +1,6 @@
-using InventoryManagementAPI.Services;
-using InventoryManagementAPI.Utilities;
+using InventoryTrackerApp.Core.Models;
+using InventoryTrackerApp.Core.Services;
+using InventoryTrackerApp.Core.Utilities;
 
 var builder = WebApplication.CreateBuilder(args);
 var configuration = builder.Configuration;
@@ -11,8 +12,11 @@ var app = builder.Build();
 app.MapGet("/", () => "This is the Inventory API");
 app.MapGet("/items", async (InventoryService service) => await service.GetInventoryItemsAsync());
 
-app.MapPost("/analyze", async (HttpRequest request, ImageAnalysisService imageAnalysisService, TextAnalysisService textAnalysisService, InventoryService inventoryService) =>
+app.MapPost("/analyze", async (HttpRequest request, ImageAnalysisService imageAnalysisService, TextAnalysisService textAnalysisService, InventoryService inventoryService, ILogger<Program> logger) =>
 {
+
+    logger.LogInformation("Received /analyze request with length {Length}", request.ContentLength);
+
     if (!request.HasFormContentType)
     {
         return Results.BadRequest("Invalid content type.");
@@ -27,22 +31,19 @@ app.MapPost("/analyze", async (HttpRequest request, ImageAnalysisService imageAn
     }
 
 
-    // Save the file to the server
-    //Directory.CreateDirectory("Uploads");
-    using var stream = file.OpenReadStream();
-    //await file.CopyToAsync(stream);
-
-
     try
     {
-        var analysisResult = await imageAnalysisService.AnalyzeImageAsync(stream);
-        var analyzedText = textAnalysisService.RecognizeEntities(analysisResult);
+        await using var stream = file.OpenReadStream();
+        ImageAnalysisResult analysisResult = await imageAnalysisService.AnalyzeImageAsync(stream);
+        var extractedText = ImageAnalysisService.ExtractText(analysisResult);
+        var analyzedText = textAnalysisService.RecognizeEntities(extractedText);
         var extractedItems = EntityExtractor.ExtractProductAndDate(analyzedText);
 
-        var matchedProduct = await inventoryService.SearchLexicon(extractedItems);
+        var matchedProduct = await inventoryService.SearchLexiconAsync(extractedItems);
 
         if (matchedProduct != null)
         {
+            matchedProduct.DateAdded = DateTime.UtcNow;
             await inventoryService.AddInventoryItemAsync(matchedProduct);
 
         }
