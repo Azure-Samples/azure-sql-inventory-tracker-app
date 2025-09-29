@@ -76,42 +76,50 @@ VALUES
 GO
 
 CREATE PROCEDURE dbo.sp_GetSimilarFridgeItems
-    @Input NVARCHAR(100),
-    @Threshold TINYINT = 80
+    @Input NVARCHAR(100)
 AS
 BEGIN
     SET NOCOUNT ON;
 
-    SELECT
-        l.Item,
-        @Input AS Input,
-        EDIT_DISTANCE_SIMILARITY(LOWER(l.Item), LOWER(@Input)) AS Similarity
-    FROM dbo.fridge_items_lexicon AS l
-    WHERE EDIT_DISTANCE_SIMILARITY(LOWER(l.Item), LOWER(@Input)) >= @Threshold
-    ORDER BY Similarity DESC;
-END;
-GO
-
-CREATE PROCEDURE dbo.sp_GetSimilarFridgeItemsBatch
-    @InputList NVARCHAR(500),
-    @Threshold TINYINT = 90
-AS
-BEGIN
-    SET NOCOUNT ON;
-
-    ;WITH ProductInputs AS
+    DECLARE @Matches TABLE
     (
-        SELECT TRIM(value) AS Input
-        FROM STRING_SPLIT(@InputList, ',')
-        WHERE TRIM(value) <> ''
-    )
-    SELECT TOP (1)
-        s.Input,
+        Item        NVARCHAR(200),
+        Category    NVARCHAR(100) NULL,
+        Similarity  INT,
+        RowNum      INT
+    );
+
+    INSERT INTO @Matches (Item, Category, Similarity, RowNum)
+    SELECT TOP (3)
         l.Item,
-        EDIT_DISTANCE_SIMILARITY(LOWER(l.Item), LOWER(s.Input)) AS Similarity
-    FROM ProductInputs AS s
-    CROSS APPLY dbo.fridge_items_lexicon AS l
-    WHERE EDIT_DISTANCE_SIMILARITY(LOWER(l.Item), LOWER(s.Input)) >= @Threshold
-    ORDER BY s.Input, Similarity DESC;
+        l.Category,
+        CAST(EDIT_DISTANCE_SIMILARITY(LOWER(l.Item), LOWER(@Input)) AS INT) AS Similarity,
+        ROW_NUMBER() OVER (ORDER BY EDIT_DISTANCE_SIMILARITY(LOWER(l.Item), LOWER(@Input)) DESC) AS RowNum
+    FROM dbo.fridge_items_lexicon AS l
+    ORDER BY Similarity DESC;
+
+    IF EXISTS (SELECT 1 FROM @Matches WHERE Similarity >= 80)
+    BEGIN
+        SELECT TOP (1)
+            Item,
+            Category,
+            Similarity,
+            'match' AS MatchType
+        FROM @Matches
+        WHERE Similarity >= 80
+        ORDER BY Similarity DESC;
+    END
+    ELSE IF EXISTS (SELECT 1 FROM @Matches WHERE Similarity BETWEEN 60 AND 79)
+    BEGIN
+        SELECT
+            Item,
+            Category,
+            Similarity,
+            'suggestion' AS MatchType
+        FROM @Matches
+        WHERE Similarity BETWEEN 60 AND 79
+        ORDER BY Similarity DESC, RowNum ASC;
+    END
+    -- Otherwise return nothing below 0.60
 END;
 GO
