@@ -8,7 +8,7 @@ namespace InventoryTrackerApp.Core.Utilities
     {
         private static readonly string[] ProductEntityLabels = { "Product", "CommercialItem" };
 
-        public static List<InventoryItem> ExtractProductAndDate(List<TextEntity> entityResults)
+        public static List<ProductCandidate> ExtractProductCandidates(List<TextEntity> entityResults)
         {
             var products = entityResults
                 .Where(e => ProductEntityLabels.Contains(e.Entity, StringComparer.OrdinalIgnoreCase))
@@ -18,7 +18,7 @@ namespace InventoryTrackerApp.Core.Utilities
                 .Where(e => e.Entity.Equals("DateTime", StringComparison.OrdinalIgnoreCase))
                 .ToList();
 
-            var inventoryItems = new List<InventoryItem>();
+            var candidates = new List<ProductCandidate>();
 
             DateTime? ExtractValidDate()
             {
@@ -37,15 +37,37 @@ namespace InventoryTrackerApp.Core.Utilities
 
             foreach (var product in products)
             {
-                inventoryItems.Add(new InventoryItem
+                var productCore = string.IsNullOrWhiteSpace(product.ProductCore)
+                    ? (string.IsNullOrWhiteSpace(product.NormalizedRaw) ? product.Text : product.NormalizedRaw)
+                    : product.ProductCore;
+
+                if (string.IsNullOrWhiteSpace(productCore))
                 {
-                    ProductName = product.Text,
-                    ExpirationDate = validDate,
-                    DateAdded = DateTime.UtcNow
+                    productCore = product.OriginalText ?? product.Text;
+                }
+
+                if (string.IsNullOrWhiteSpace(productCore))
+                {
+                    continue;
+                }
+
+                var normalizedRaw = product.NormalizedRaw;
+                if (string.IsNullOrWhiteSpace(normalizedRaw))
+                {
+                    normalizedRaw = productCore;
+                }
+
+                candidates.Add(new ProductCandidate
+                {
+                    RawText = product.OriginalText ?? product.Text,
+                    NormalizedRaw = normalizedRaw,
+                    ProductCore = productCore,
+                    ExpiresOn = product.ExpiresOn ?? validDate,
+                    Confidence = product.ConfidenceScore
                 });
             }
 
-            return inventoryItems;
+            return candidates;
         }
     }
 }

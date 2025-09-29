@@ -8,6 +8,8 @@
   let error = "";
   let success = "";
   let info = "";
+  let candidates = [];
+  let resolutionNote = "";
   let selectedFile;
 
   async function loadItems() {
@@ -36,6 +38,8 @@
     error = "";
     success = "";
     info = "";
+    resolutionNote = "";
+    candidates = [];
 
     try {
       const controller = new AbortController();
@@ -43,13 +47,23 @@
 
       if (result?.matched) {
         const productName = result.item?.productName ?? "item";
+  const resolutionSource = result?.resolution?.source ?? "cache";
+  const normalizedSource = resolutionSource.replace(/_/g, " ");
+  const confidencePercent = ((result?.resolution?.confidence ?? 1) * 100).toFixed(1);
         success = `Added ${productName} to your inventory.`;
+  resolutionNote = `Resolved via ${normalizedSource} signal (confidence ${confidencePercent}%).`;
         selectedFile = null;
         event.target.reset();
         await loadItems();
       } else {
-        info =
-          "No close matches were found. You can review the extracted items and add them manually if needed.";
+        candidates = Array.isArray(result?.candidates) ? result.candidates : [];
+
+        if (candidates.length > 0) {
+          info =
+            "We couldn't automatically resolve these items. Review the normalized text below and add anything manually if needed.";
+        } else {
+          info = "We couldn't recognize any product names in that image. Try a clearer photo and retry.";
+        }
         selectedFile = null;
         event.target.reset();
       }
@@ -87,11 +101,40 @@
     {#if success}
       <p class="status success">{success}</p>
     {/if}
+    {#if resolutionNote}
+      <p class="status info small">{resolutionNote}</p>
+    {/if}
     {#if info}
       <p class="status info">{info}</p>
     {/if}
     {#if error}
       <p class="status error">{error}</p>
+    {/if}
+    {#if candidates.length > 0}
+      <div class="candidates">
+        <h3>Unresolved candidates</h3>
+        <ul>
+          {#each candidates as candidate}
+            <li>
+              <div class="candidate-header">
+                <strong>{candidate.normalizedRaw || candidate.productCore}</strong>
+                {#if candidate.confidence !== undefined && candidate.confidence !== null}
+                  <span class="score">{(candidate.confidence * 100).toFixed(1)}% confidence</span>
+                {/if}
+              </div>
+              <div class="candidate-details">
+                <span class="meta">Raw: {candidate.rawText}</span>
+                {#if candidate.productCore && candidate.productCore !== candidate.normalizedRaw}
+                  <span class="meta">Core: {candidate.productCore}</span>
+                {/if}
+                {#if candidate.expiresOn}
+                  <span class="meta">Expires {new Date(candidate.expiresOn).toLocaleDateString()}</span>
+                {/if}
+              </div>
+            </li>
+          {/each}
+        </ul>
+      </div>
     {/if}
   </section>
 
@@ -241,6 +284,69 @@
 
   .status.error {
     color: #dc2626;
+  }
+
+  .status.small {
+    font-size: 0.9rem;
+  }
+
+  .candidates {
+    margin-top: 1.5rem;
+    padding-top: 1.25rem;
+    border-top: 1px solid rgba(148, 163, 184, 0.35);
+  }
+
+  .candidates h3 {
+    margin: 0 0 0.75rem;
+    font-size: 1.1rem;
+    color: #0f172a;
+  }
+
+  .candidates ul {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    display: grid;
+    gap: 0.75rem;
+  }
+
+  .candidates li {
+    display: flex;
+    flex-direction: column;
+    gap: 0.35rem;
+    padding: 0.85rem 1rem;
+    border-radius: 12px;
+    background: rgba(37, 99, 235, 0.08);
+  }
+
+  .candidate-header {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .candidate-header strong {
+    color: #0f172a;
+    font-size: 1rem;
+  }
+
+  .candidate-details {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+  }
+
+  .score {
+    font-size: 0.85rem;
+    color: #1d4ed8;
+    font-weight: 600;
+  }
+
+  .meta {
+    font-size: 0.85rem;
+    color: #475569;
   }
 
   .section-header {

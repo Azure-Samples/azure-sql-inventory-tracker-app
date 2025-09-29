@@ -32,13 +32,13 @@ namespace InventoryTrackerApp.Core.Utilities
             "soy", "sauce", "hummus", "cream", "sour", "juice", "orange", "pickle", "pickles"
         };
 
-        public sealed record Result(string ProductCore, DateTime? ExpiresOn);
+    public sealed record Result(string ProductCore, DateTime? ExpiresOn, string NormalizedRaw);
 
         public static Result Normalize(string raw)
         {
             if (string.IsNullOrWhiteSpace(raw))
             {
-                return new Result(string.Empty, null);
+                return new Result(string.Empty, null, string.Empty);
             }
 
             var text = raw.ToLowerInvariant().Trim();
@@ -49,6 +49,7 @@ namespace InventoryTrackerApp.Core.Utilities
 
             text = Regex.Replace(text, @"[^\p{L}\p{Nd}\s]", " ");
             text = Regex.Replace(text, @"\s+", " ").Trim();
+            var normalizedRaw = text;
 
             text = Regex.Replace(text, @"\b\d+(?:\.\d+)?\s?(oz|ounce|ounces|ml|g|kg|lb|lbs|l|liter|liters|quart|qt|pint|pt)\b", " ");
             text = Regex.Replace(text, @"\b\d+\s?%\b", " ");
@@ -104,7 +105,12 @@ namespace InventoryTrackerApp.Core.Utilities
                 }
             }
 
-            return new Result(core, expires);
+            if (string.IsNullOrWhiteSpace(normalizedRaw))
+            {
+                normalizedRaw = core;
+            }
+
+            return new Result(core, expires, normalizedRaw);
         }
 
         private static DateTime? TryExtractDate(string raw)

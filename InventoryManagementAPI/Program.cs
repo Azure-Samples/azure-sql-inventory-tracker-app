@@ -1,12 +1,13 @@
+using InventoryManagementAPI.Services;
 using InventoryTrackerApp.Core.Models;
 using InventoryTrackerApp.Core.Services;
 using InventoryTrackerApp.Core.Utilities;
 
 var builder = WebApplication.CreateBuilder(args);
-var configuration = builder.Configuration;
 builder.Services.AddSingleton<InventoryService>();
 builder.Services.AddSingleton<ImageAnalysisService>();
 builder.Services.AddSingleton<TextAnalysisService>();
+builder.Services.AddSingleton<ITextOnlyLlmResolver, NoOpTextOnlyLlmResolver>();
 var app = builder.Build();
 
 app.MapGet("/", () => "This is the Inventory API");
@@ -17,6 +18,7 @@ app.MapPost("/analyze",
            ImageAnalysisService imageAnalysisService,
            TextAnalysisService textAnalysisService,
            InventoryService inventoryService,
+           ITextOnlyLlmResolver textOnlyLlmResolver,
            ILogger<Program> logger) =>
 {
     logger.LogInformation("Received /analyze request with length {Length}", request.ContentLength);
@@ -42,39 +44,110 @@ app.MapPost("/analyze",
         ImageAnalysisResult analysisResult = await imageAnalysisService.AnalyzeImageAsync(stream);
         var extractedText = ImageAnalysisService.ExtractText(analysisResult);
         var analyzedText = textAnalysisService.RecognizeEntities(extractedText);
-        var extractedItems = EntityExtractor.ExtractProductAndDate(analyzedText);
+        var candidates = EntityExtractor.ExtractProductCandidates(analyzedText);
 
-        var matchedProduct = await inventoryService.SearchLexiconAsync(extractedItems);
-
-        if (matchedProduct != null)
+        if (candidates.Count == 0)
         {
-            matchedProduct.DateAdded = DateTime.UtcNow;
-            await inventoryService.AddInventoryItemAsync(matchedProduct);
+            logger.LogInformation("No product candidates detected in OCR results.");
+            return Results.Ok(new
+            {
+                matched = false,
+                candidates = Array.Empty<object>()
+            });
+        }
 
-            logger.LogInformation("Matched {ProductName} and inserted into inventory.", matchedProduct.ProductName);
+    CanonicalResolution? acceptedResolution = null;
+    ProductCandidate? acceptedCandidate = null;
+
+        foreach (var candidate in candidates)
+        {
+            logger.LogInformation("Resolving product candidate {NormalizedRaw} (core: {ProductCore}).", candidate.NormalizedRaw, candidate.ProductCore);
+
+            var synonymResolution = await inventoryService.ResolveSynonymAsync(candidate.NormalizedRaw);
+            if (synonymResolution != null)
+            {
+                acceptedResolution = synonymResolution;
+                acceptedCandidate = candidate;
+                break;
+            }
+
+            var catalogResolution = await inventoryService.ResolveCatalogAsync(candidate.ProductCore);
+            if (catalogResolution != null && catalogResolution.Confidence >= 0.60)
+            {
+                await inventoryService.UpsertSynonymAsync(candidate.NormalizedRaw, catalogResolution.CanonicalId, "rule", catalogResolution.Confidence);
+                acceptedResolution = catalogResolution;
+                acceptedCandidate = candidate;
+                break;
+            }
+
+            var llmResolution = await textOnlyLlmResolver.ResolveAsync(candidate);
+            if (llmResolution != null)
+            {
+                await inventoryService.UpsertSynonymAsync(candidate.NormalizedRaw, llmResolution.CanonicalId, "llm", llmResolution.Confidence);
+                acceptedResolution = llmResolution;
+                acceptedCandidate = candidate;
+                break;
+            }
+
+        }
+
+        if (acceptedResolution != null && acceptedCandidate != null)
+        {
+            var persistedItem = new InventoryItem
+            {
+                ProductName = acceptedResolution.CanonicalName,
+                Category = acceptedResolution.Category,
+                ExpirationDate = acceptedCandidate.ExpiresOn,
+                DateAdded = DateTime.UtcNow
+            };
+
+            await inventoryService.AddInventoryItemAsync(persistedItem);
+
+            logger.LogInformation("Resolved {RawText} to canonical {CanonicalName} via {Source}.", acceptedCandidate.RawText, acceptedResolution.CanonicalName, acceptedResolution.Source);
 
             return Results.Ok(new
             {
                 matched = true,
+                resolution = new
+                {
+                    acceptedResolution.Source,
+                    acceptedResolution.Confidence
+                },
+                canonical = new
+                {
+                    acceptedResolution.CanonicalId,
+                    acceptedResolution.CanonicalName,
+                    acceptedResolution.Category
+                },
                 item = new
                 {
-                    matchedProduct.ProductName,
-                    matchedProduct.Category,
-                    matchedProduct.ExpirationDate,
-                    matchedProduct.DateAdded
+                    productName = persistedItem.ProductName,
+                    category = persistedItem.Category,
+                    expirationDate = persistedItem.ExpirationDate,
+                    persistedItem.DateAdded
+                },
+                raw = new
+                {
+                    acceptedCandidate.RawText,
+                    acceptedCandidate.NormalizedRaw,
+                    acceptedCandidate.ProductCore,
+                    acceptedCandidate.ExpiresOn
                 }
             });
         }
 
-        logger.LogInformation("No lexicon matches found for uploaded image.");
+        logger.LogInformation("Unable to resolve any canonical items for {Count} candidates; returning unresolved list.", candidates.Count);
+
         return Results.Ok(new
         {
             matched = false,
-            extracted = extractedItems.Select(item => new
+            candidates = candidates.Select(candidate => new
             {
-                item.ProductName,
-                item.Category,
-                item.ExpirationDate
+                candidate.RawText,
+                candidate.NormalizedRaw,
+                candidate.ProductCore,
+                candidate.ExpiresOn,
+                candidate.Confidence
             })
         });
     }

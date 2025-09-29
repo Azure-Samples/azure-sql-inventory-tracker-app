@@ -32,6 +32,8 @@ namespace InventoryTrackerApp.Core.Services
             {
                 string normalizedText = entity.Text;
                 DateTime? normalizedExpiration = null;
+                string? normalizedRaw = null;
+                string? productCore = null;
 
                 if (entity.Category == EntityCategory.Product)
                 {
@@ -40,8 +42,12 @@ namespace InventoryTrackerApp.Core.Services
                     if (!string.IsNullOrWhiteSpace(normalization.ProductCore))
                     {
                         normalizedText = normalization.ProductCore;
+                        productCore = normalization.ProductCore;
                     }
 
+                    normalizedRaw = string.IsNullOrWhiteSpace(normalization.NormalizedRaw)
+                        ? normalization.ProductCore
+                        : normalization.NormalizedRaw;
                     normalizedExpiration = normalization.ExpiresOn;
                 }
 
@@ -49,7 +55,11 @@ namespace InventoryTrackerApp.Core.Services
                 {
                     Text = normalizedText,
                     Entity = entity.Category.ToString(),
-                    ConfidenceScore = entity.ConfidenceScore
+                    ConfidenceScore = entity.ConfidenceScore,
+                    OriginalText = entity.Text,
+                    NormalizedRaw = normalizedRaw,
+                    ProductCore = productCore,
+                    ExpiresOn = normalizedExpiration
                 });
 
                 if (normalizedExpiration is DateTime expiration &&
@@ -62,7 +72,8 @@ namespace InventoryTrackerApp.Core.Services
                     {
                         Text = expiration.ToString("yyyy-MM-dd"),
                         Entity = "DateTime",
-                        ConfidenceScore = entity.ConfidenceScore
+                        ConfidenceScore = entity.ConfidenceScore,
+                        ExpiresOn = expiration
                     });
                 }
             }
