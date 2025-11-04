@@ -32,11 +32,26 @@ Svelte UI ──▶ InventoryManagementAPI ──▶ SQL Server
 	- `AZURE_SQL_CONN` – SQL connection string.
 	- `AI_FOUNDRY_ENDPOINT` – Azure AI Vision/Text endpoint URL (ends with `/`).
 	- `API_KEY` – API key for the Azure AI resource.
+	
+	Alternatively, configure the AzureOpenAI section in appsettings.json:
+	```json
+	{
+	  "AzureOpenAI": {
+	    "Endpoint": "your-azure-openai-endpoint",
+	    "Deployment": "your-deployment-name",
+	    "ApiKey": "your-api-key",
+	    "Temperature": 0.1,
+	    "MaxOutputTokens": 256,
+	    "CatalogSampleSize": 50,
+	    "MinimumConfidence": 0.6
+	  }
+	}
+	```
 4. Run the API:
 	```pwsh
 	dotnet run --project InventoryManagementAPI/InventoryManagementAPI.csproj
 	```
-	The API listens on `http://localhost:5000` by default (HTTPS on `5001`).
+	The API listens on `http://localhost:5000` by default (HTTPS on `https://localhost:7269`).
 
 ## Frontend setup
 

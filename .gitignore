@@ -289,3 +289,5 @@ __pycache__/
 *.xsd.cs
 appsettings.json
 /images
+# Frontend build artifacts
+dist/
