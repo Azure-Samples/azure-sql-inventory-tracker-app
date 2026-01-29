@@ -2,6 +2,8 @@
 
 Modernized inventory tracking stack built with a minimal .NET API, a shared core library, and a Svelte single-page app.
 
+As seen on Budget Bytes: [Build an Inventory Manager for Free!](https://youtu.be/lHKL19uYo_8?si=v72Da4hUueCcbFws)
+
 ## Architecture
 
 - `InventoryManagementAPI/` – Minimal API exposing receipt analysis and inventory endpoints.
@@ -9,16 +11,18 @@ Modernized inventory tracking stack built with a minimal .NET API, a shared core
 - `inventory-frontend/` – Vite-powered Svelte UI that talks to the API.
 
 ```
-Svelte UI ──▶ InventoryManagementAPI ──▶ SQL Server
+Svelte UI ──▶ InventoryManagementAPI ──▶ SQL
 					 │
 					 └──▶ InventoryTrackerApp.Core
 ```
 
 ## Prerequisites
 
-- [.NET 9 SDK](https://dotnet.microsoft.com/download)
+- [.NET 9+ SDK](https://dotnet.microsoft.com/download)
 - [Node.js 18+](https://nodejs.org/) and npm
-- Access to an Azure SQL database + Text Analytics resources (see environment variables below)
+- Azure Subscription with:
+  - [Azure SQL Database](https://aka.ms/budgetbytes/freeoffer)
+  - [Microsoft Foundry Resource](https://learn.microsoft.com/en-us/azure/ai-foundry/tutorials/quickstart-create-foundry-resources?view=foundry&viewFallbackFrom=foundry-classic&tabs=portal)
 
 ## Backend setup
 
@@ -30,8 +34,8 @@ Svelte UI ──▶ InventoryManagementAPI ──▶ SQL Server
 	```
 3. Configure environment variables used by the API/Core:
 	- `AZURE_SQL_CONN` – SQL connection string.
-	- `AI_FOUNDRY_ENDPOINT` – Azure AI Vision/Text endpoint URL (ends with `/`).
-	- `API_KEY` – API key for the Azure AI resource.
+	- `AI_FOUNDRY_ENDPOINT` – Microsoft Foundry endpoint URL (ends with `/`).
+	- `API_KEY` – API key for the Foundry AI resource.
 	
 	Alternatively, configure the AzureOpenAI section in appsettings.json:
 	```json
